@@ -24,6 +24,28 @@ impl RksDB {
 		Ok(false)
 	}
 
+	/// Atomically clear every physical family while the caller has exclusive access
+	/// to the store. Each range tombstone covers all keys up to the observed last
+	/// key; a point deletion includes that last key regardless of its byte length.
+	pub fn clear_all_rows_sync(&self) -> AppResult<()> {
+		let mut batch = rocksdb::WriteBatch::default();
+		for family in self.column_family_names()? {
+			let handle = self.get_cf_handle(&family)?;
+			let mut iterator = self.inner.raw_iterator_cf(&handle);
+			iterator.seek_to_last();
+			iterator.status().into_db_res()?;
+			if let Some(last) = iterator.key() {
+				if !last.is_empty() {
+					batch.delete_range_cf(&handle, b"".as_slice(), last);
+				}
+				batch.delete_cf(&handle, last);
+			}
+		}
+		let mut options = rocksdb::WriteOptions::default();
+		options.set_sync(true);
+		self.inner.write_opt(batch, &options).into_db_res()
+	}
+
 	/// Physically retires a column family while the caller owns the database.
 	/// The application must validate an explicit allowlist before calling this.
 	pub fn drop_column_family_if_exists(&mut self, family: &str) -> AppResult<bool> {
