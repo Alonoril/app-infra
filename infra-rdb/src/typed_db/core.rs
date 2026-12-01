@@ -9,7 +9,7 @@ use crate::{
 	},
 };
 use infra_core::result::AppResult;
-use rocksdb::{ColumnFamilyDescriptor, DBCompressionType, Options, ReadOptions};
+use rocksdb::{ColumnFamilyDescriptor, DBCompressionType, Options, PrefixRange, ReadOptions};
 use std::{collections::HashSet, fmt, path::Path};
 use tracing::{info, warn};
 
@@ -32,15 +32,14 @@ impl fmt::Debug for RksDB {
 
 impl RksDB {
 	pub fn scan_prefix<S: Schema>(&self, prefix: &[u8], limit: usize) -> AppResult<Vec<(S::Key, S::Value)>> {
-		let mut iter = self.iter::<S>()?;
+		let mut options = ReadOptions::default();
+		options.set_total_order_seek(true);
+		options.set_iterate_range(PrefixRange(prefix));
+		let mut iter = self.iter_with_opts::<S>(options)?;
 		iter.seek_bytes(prefix);
 		let mut rows = Vec::with_capacity(limit.min(64));
-		while rows.len() < limit && iter.current_key_starts_with(prefix) {
-			if let Some(row) = iter.next() {
-				rows.push(row?);
-			} else {
-				break;
-			}
+		for row in iter.take(limit) {
+			rows.push(row?);
 		}
 		Ok(rows)
 	}

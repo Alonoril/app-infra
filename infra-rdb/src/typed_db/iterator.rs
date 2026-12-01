@@ -68,10 +68,6 @@ where
 		self.status = Status::DoneSeek;
 	}
 
-	pub(crate) fn current_key_starts_with(&self, prefix: &[u8]) -> bool {
-		self.db_iter.key().is_some_and(|key| key.starts_with(prefix))
-	}
-
 	/// Seeks to the last key whose binary representation is less than or equal to that of the
 	/// `seek_key`.
 	///

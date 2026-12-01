@@ -135,6 +135,27 @@ impl std::ops::Deref for TestDB {
 }
 
 #[test]
+fn prefix_scan_stops_at_the_byte_range_and_obeys_the_limit() {
+	let db = TestDB::new();
+	for key in [0x01fe, 0xfffe, 0x00ff, 0x01ff, 0xffff] {
+		db.put::<TestSchema1>(&TestField(key), &TestField(key)).unwrap();
+	}
+	let scan = |prefix: &[u8], limit| {
+		db.scan_prefix::<TestSchema1>(prefix, limit)
+			.unwrap()
+			.into_iter()
+			.map(|(key, _)| key.0)
+			.collect::<Vec<_>>()
+	};
+	assert_eq!(scan(&[0xfe], 10), [0x01fe, 0xfffe]);
+	assert_eq!(scan(&[0xfe, 0xff], 10), [0xfffe]);
+	assert_eq!(scan(&[0xff], 10), [0x00ff, 0x01ff, 0xffff]);
+	assert!(scan(&[0xfd], 10).is_empty());
+	assert_eq!(scan(&[], 2), [0x01fe, 0xfffe]);
+	assert!(scan(&[0xff], 0).is_empty());
+}
+
+#[test]
 fn encoded_multi_get_preserves_order_and_missing_values() {
 	let db = TestDB::new();
 	db.put::<TestSchema1>(&TestField(1), &TestField(11)).unwrap();
