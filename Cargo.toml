@@ -16,7 +16,8 @@ members = [
     "infra-web/axum-resp-macro",
     "infra-web",
     "infra-tracing",
-    "alloy-ext"
+    "alloy-ext",
+    "client-common",
 ]
 
 [workspace.dependencies]
@@ -27,12 +28,14 @@ infra-rdb = { path = "infra-rdb" }
 axum-resp-macro = { path = "infra-web/axum-resp-macro" }
 infra-web = { path = "infra-web" }
 infra-tracing = { path = "infra-tracing" }
+client-common = { path = "client-common" }
 
 anyhow = "1"
 axum = { version = "0.8", features = ["tower-log"] }
 axum-macros = "0.5"
 bcs = { git = "https://github.com/aptos-labs/bcs.git", rev = "174354d917d0ed0ad5cac5b75135ad34ed2ae80a" }
 bincode = "=2.0.1"
+bytes = "1.11"
 clap = { version = "4", features = ["derive", "env"] }
 dunce = "1"
 figment = "0.10"
@@ -54,6 +57,7 @@ tracing = { version = "0.1", features = ["release_max_level_info"] }
 tracing-appender = "0.2"
 tracing-subscriber = "0.3"
 utoipa = { version = "6" }
+url = "2"
 uuid = { version = "1", features = ["v4"] }
 
 alloy = { version = "2", default-features = false }

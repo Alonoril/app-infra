@@ -12,6 +12,7 @@ configuration, persistence, web, and tracing foundations can be developed and te
 | `infra-rdb` | Typed RocksDB access, codecs, durable batches, iterators, and TTL support. |
 | `axum-resp-macro` | Procedural macros used by the Axum response layer. |
 | `infra-web` | Axum middleware and HTTP response helpers. |
+| `client-common` | Shared HTTP client, response decoding, timeouts, and retry policies. |
 | `infra-tracing` | Tracing initialization and rolling log appenders. |
 
 ## Development
